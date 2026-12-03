@@ -1,8 +1,7 @@
 import { BrowserRouter, Route, Routes, Navigate } from "react-router";
-import { Container, Typography } from "@mui/material";
 import LoginPage from "./pages/loginPage";
 import SignupPage from "./pages/signupPage";
-import TasksPage from "./pages/tasksPage";
+import ClothesPage from "./pages/clothesPage";
 import StartPage from "./pages/startPage";
 import ProfilePage from "./pages/profilePage";
 import ProtectedRoutes from "./protectedRoutes";
@@ -24,7 +23,7 @@ const App = () => {
           <Route path="/signup" element={< SignupPage />} />
           <Route path="/profile" element={< ProfilePage />} />
           <Route element={<ProtectedRoutes />}>
-            <Route path="/tasks" element={< TasksPage />} />
+            <Route path="/clothes" element={< ClothesPage />} />
           </Route>
           <Route path="*" element={<Navigate to="/" />} />
         </Routes>

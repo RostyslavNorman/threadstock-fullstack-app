@@ -7,14 +7,14 @@ const router = express.Router();
 
 // Get all users
 router.get('/', async (req, res) => {
-  const users = await User.find();
+  const users = await User.find().select('-password');
   res.status(200).json(users);
 });
 
 // register(Create) User
-// register(Create)/Authenticate User
 
-// register(Create)/Authenticate User
+// register(Create)
+// /Authenticate User
 router.post('/', asyncHandler(async (req, res) => {
   try {
     if (!req.body.username || !req.body.password) {
@@ -26,7 +26,9 @@ router.post('/', asyncHandler(async (req, res) => {
       await authenticateUser(req, res);
     }
   } catch (error) {
-    // Log the error and return a generic error message
+    if (error.code === 11000) {
+      return res.status(409).json({ success: false, msg: 'Username already exists.' });
+    }
     console.error(error);
     res.status(500).json({ success: false, msg: 'Internal server error.' });
   }
