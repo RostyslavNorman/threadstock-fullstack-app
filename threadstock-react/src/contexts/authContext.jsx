@@ -1,6 +1,6 @@
 import { useState, createContext } from "react";
 import { login, signup } from "../api/threadstock-api";
-import { queryClient } from "../main";
+import { queryClient } from "../queryClient";
 
 export const AuthContext = createContext(null); //eslint-disable-line
 
