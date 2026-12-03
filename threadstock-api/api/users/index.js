@@ -12,9 +12,9 @@ router.get('/', async (req, res) => {
 });
 
 // register(Create) User
-// register(Create)/Authenticate User
 
-// register(Create)/Authenticate User
+// register(Create)
+// /Authenticate User
 router.post('/', asyncHandler(async (req, res) => {
   try {
     if (!req.body.username || !req.body.password) {

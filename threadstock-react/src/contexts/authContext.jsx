@@ -1,13 +1,15 @@
 import { useState, createContext } from "react";
-import { login, signup } from "../api/tasky-api";
+import { login, signup } from "../api/threadstock-api";
+import { queryClient } from "../main";
 
 export const AuthContext = createContext(null); //eslint-disable-line
 
 const AuthContextProvider = (props) => {
   const existingToken = localStorage.getItem("token");
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const existingUser = localStorage.getItem("username") || "";
+  const [isAuthenticated, setIsAuthenticated] = useState(!!existingToken);
   const [authToken, setAuthToken] = useState(existingToken); //eslint-disable-line
-  const [userName, setUserName] = useState("");
+  const [userName, setUserName] = useState(existingUser);
 
   //Function to put JWT token in local storage.
   const setToken = (data) => {
@@ -19,6 +21,7 @@ const AuthContextProvider = (props) => {
     const result = await login(username, password);
     if (result.token) {
       setToken(result.token)
+      localStorage.setItem("username", username);
       setIsAuthenticated(true);
       setUserName(username);
     }
@@ -30,7 +33,12 @@ const AuthContextProvider = (props) => {
   };
 
   const signout = () => {
-    setTimeout(() => setIsAuthenticated(false), 100);
+    localStorage.removeItem("token");
+    localStorage.removeItem("username");
+    queryClient.clear(); // so the next user can't see cached data
+    setAuthToken(null);
+    setIsAuthenticated(false);
+    setUserName("");
   }
 
   return (
