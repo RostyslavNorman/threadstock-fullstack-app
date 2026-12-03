@@ -1,16 +1,20 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { Container, Grid, Typography, TextField, MenuItem, CircularProgress, Alert, Divider, Box } from '@mui/material';
+import { Container, Grid, Typography, TextField, MenuItem, CircularProgress, Alert, Divider, Box, Snackbar } from '@mui/material';
 import ClothingCard from '../components/ClothingCard';
 import ClothingForm from '../components/ClothingForm';
 import { getClothes, addItem, deleteItem } from '../api/threadstock-api';
 import { CATEGORIES } from '../constants';
-
+import { useContext } from 'react';
+import { useLocation } from 'react-router';
+import { FavouritesContext } from '../contexts/favouritesContext';
 const ClothesPage = () => {
   const queryClient = useQueryClient();
   const [category, setCategory] = useState('');
   const [formKey, setFormKey] = useState(0); // changing the key resets the form
-
+  const location = useLocation();
+  const [deleted, setDeleted] = useState(!!location.state?.deleted); // also set when deleted from the details page
+  const { isFavourite, toggleFavourite } = useContext(FavouritesContext);
   const { data: items, isPending, isError, error } = useQuery({
     queryKey: ['clothes', category],
     queryFn: () => getClothes(category),
@@ -26,7 +30,11 @@ const ClothesPage = () => {
 
   const remove = useMutation({
     mutationFn: deleteItem,
-    onSuccess: () => queryClient.invalidateQueries({ queryKey: ['clothes'] }),
+    onSuccess: () => {
+    queryClient.invalidateQueries({ queryKey: ['clothes'] });
+    queryClient.invalidateQueries({ queryKey: ['favourites'] });
+    setDeleted(true);
+},
   });
 
   return (
@@ -59,6 +67,8 @@ const ClothesPage = () => {
           <ClothingCard
             key={item._id}
             item={item}
+            favourite={isFavourite(item._id)}
+            onToggleFavourite={toggleFavourite}
             onDelete={(id) => remove.mutate(id)}
           />
         ))}
@@ -72,6 +82,14 @@ const ClothesPage = () => {
         onSubmit={(values) => add.mutate(values)}
         error={add.error?.message}
         loading={add.isPending}
+      />
+
+      <Snackbar
+        open={deleted}
+        autoHideDuration={3000}
+        onClose={() => setDeleted(false)}
+        message="Item deleted"
+        anchorOrigin={{ vertical: 'bottom', horizontal: 'center' }}
       />
     </Container>
   );
