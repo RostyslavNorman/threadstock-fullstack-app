@@ -33,20 +33,19 @@ router.post('/', asyncHandler(async (req, res) => {
     res.status(201).json(clothingItem);
 }));
 
-// Update ClothingItem
-router.put('/:id', async (req, res) => {
-    if (req.body._id) delete req.body._id;
-    const result = await ClothingItem.updateOne({
-        _id: req.params.id,
-        userId: req.user._id,
-    }, req.body);
-    if (result.matchedCount) {
-        res.status(200).json({ code: 200, msg: 'ClothingItem Updated Successfully' });
-    } else {
-        res.status(404).json({ code: 404, msg: 'Unable to find ClothingItem' });
-    }
-});
 
+// Update ClothingItem
+router.put('/:id', asyncHandler(async (req, res) => {
+    const item = await ClothingItem.findOne({ _id: req.params.id, userId: req.user._id });
+    if (!item) {
+        return res.status(404).json({ code: 404, msg: 'Unable to find ClothingItem' });
+    }
+    delete req.body._id;
+    delete req.body.userId;
+    item.set(req.body);
+    await item.save();
+    res.status(200).json(item);
+}));
 // delete ClothingItem
 router.delete('/:id', async (req, res) => {
     const result = await ClothingItem.deleteOne({

@@ -9,15 +9,13 @@ const ClothingItemSchema = new Schema({
   status: { type: String, enum: ["in stock", "listed", "sold"], default: "in stock" },
   category: { type: String, enum: ["tops", "bottoms", "outerwear", "footwear", "accessories"], required: true },
   condition: { type: String, enum: ["excellent", "good", "satisfactory", "well-worn"], required: true },
-  created_at: Date,
-  updated_at: Date,
   imageUrl: String,
-  userId: {
+    userId: {
     type: Schema.Types.ObjectId,
     ref: 'User'
   },
+}, { timestamps: true });
 
-});
 
 const LETTER_SIZES = ["XS", "S", "M", "L", "XL", "XXL"];
 
