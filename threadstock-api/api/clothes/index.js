@@ -4,12 +4,24 @@ import asyncHandler from 'express-async-handler';
 
 const router = express.Router(); // eslint-disable-line
 
-// Get a user's ClothingItems
-router.get('/', async (req, res) => {
-    console.log(req.user);
-    const ClothingItems = await ClothingItem.find({ userId: `${req.user._id}` });
-    res.status(200).json(ClothingItems);
-});
+// Get a user's ClothingItems (optionally filtered)
+router.get('/', asyncHandler(async (req, res) => {
+    const filter = { userId: req.user._id };
+    if (req.query.category) filter.category = req.query.category;
+    if (req.query.status) filter.status = req.query.status;
+
+    const items = await ClothingItem.find(filter);
+    res.status(200).json(items);
+}));
+
+// Get one ClothingItem by id
+router.get('/:id', asyncHandler(async (req, res) => {
+    const item = await ClothingItem.findOne({ _id: req.params.id, userId: req.user._id });
+    if (!item) {
+        return res.status(404).json({ code: 404, msg: 'Unable to find ClothingItem' });
+    }
+    res.status(200).json(item);
+}));
 
 
 
