@@ -2,7 +2,8 @@ import { useContext, useState } from "react";
 import { Navigate, useLocation } from "react-router";
 import { AuthContext } from "../contexts/authContext";
 import { Link } from "react-router";
-import { Container, Typography, TextField, Button, Stack, Alert } from "@mui/material";
+import { Container, Typography, TextField, Button, Stack, Alert, Paper, Avatar } from "@mui/material";
+import CheckroomIcon from '@mui/icons-material/Checkroom';
 
 const LoginPage = () => {
     const context = useContext(AuthContext);
@@ -31,44 +32,36 @@ const LoginPage = () => {
     }
 
     return (
-        <Container maxWidth="xs" sx={{ mt: 4, textAlign: "center" }}>
-            <Stack spacing={2}>
-                <Typography variant="h4">
-                    Login page
-                </Typography>
+        <Container maxWidth="xs" sx={{ mt: 8 }}>
+            <Paper elevation={4} sx={{ p: 4 }}>
+                <Stack
+                    component="form"
+                    spacing={2}
+                    sx={{ alignItems: 'center' }}
+                    onSubmit={(e) => { e.preventDefault(); login(); }}
+                >
+                    <Avatar sx={{ bgcolor: 'primary.main', width: 56, height: 56 }}>
+                        <CheckroomIcon />
+                    </Avatar>
+                    <Typography variant="h4" sx={{ fontWeight: 'bold' }}>ThreadStock</Typography>
+                    <Typography color="text.secondary">Log in to manage your wardrobe</Typography>
 
-                <Typography>
-                    You must log in to view the protected pages
-                </Typography>
+                    <TextField fullWidth id="username" label="User name"
+                        onChange={e => setUserName(e.target.value)} />
+                    <TextField fullWidth id="password" label="Password" type="password"
+                        onChange={e => setPassword(e.target.value)} />
 
-                <TextField
-                    id="username"
-                    label="User name"
-                    onChange={e => {
-                        setUserName(e.target.value);
-                    }}
-                />
+                    {error && <Alert severity="error" sx={{ width: '100%' }}>{error}</Alert>}
 
-                <TextField
-                    id="password"
-                    label="Password"
-                    type="password"
-                    onChange={e => {
-                        setPassword(e.target.value);
-                    }}
-                />
+                    <Button fullWidth type="submit" variant="contained" size="large">
+                        Log in
+                    </Button>
 
-                {error && <Alert severity="error">{error}</Alert>}
-
-                <Button variant="contained" onClick={login}>
-                    Log in
-                </Button>
-
-                <Typography>
-                    Not Registered? {" "}
-                    <Link to="/signup">Sign Up!</Link>
-                </Typography>
-            </Stack>
+                    <Typography>
+                        Not registered? <Link to="/signup">Sign up!</Link>
+                    </Typography>
+                </Stack>
+            </Paper>
         </Container>
     );
 };
